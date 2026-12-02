@@ -1,7 +1,7 @@
 import { BIBLE_BOOKS, type BibleBookInfo } from "@/lib/bible";
 import { fold } from "@/lib/text";
 
-export const PUBLIC_BIBLE_VERSIONS = ["TB", "ALM1911", "BLIVRE", "KJV"] as const;
+export const PUBLIC_BIBLE_VERSIONS = ["TB", "ALM1911", "BLIVRE", "KJV", "ARC", "NVI"] as const;
 export const DEFAULT_PUBLIC_VERSION = "TB";
 
 export const isPublicVersion = (code: string): boolean => (PUBLIC_BIBLE_VERSIONS as readonly string[]).includes(code);
