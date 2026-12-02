@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pencil } from "lucide-react";
+import { AudioLines, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePermissions } from "@/hooks/use-permissions";
 import { toastError } from "@/lib/toast";
@@ -20,6 +20,7 @@ interface SlideGridProps {
   onVersesPerSlide: (uid: string, perSlide: number | null) => void;
   onPassage: (uid: string, passage: PassageSource) => void;
   onEditSong: (songId: number) => void;
+  onEditTiming: (songId: number) => void;
 }
 
 export function VersesPerSlideSelect({
@@ -91,7 +92,7 @@ function PassageVersionSelect({
   );
 }
 
-export function SlideGrid({ deck, songIndex, live, next, onGoTo, onVersesPerSlide, onPassage, onEditSong }: SlideGridProps) {
+export function SlideGrid({ deck, songIndex, live, next, onGoTo, onVersesPerSlide, onPassage, onEditSong, onEditTiming }: SlideGridProps) {
   const song = deck.songs[songIndex];
   const liveRef = useRef<HTMLButtonElement>(null);
   const canEditSongs = usePermissions().can("songs.edit");
@@ -128,10 +129,16 @@ export function SlideGrid({ deck, songIndex, live, next, onGoTo, onVersesPerSlid
           {song.artist && <p className="text-sm text-muted-foreground">{song.artist}</p>}
         </div>
         {song.kind === "song" && song.id > 0 && canEditSongs && (
-          <Button type="button" variant="outline" size="sm" onClick={() => onEditSong(song.id)}>
-            <Pencil />
-            Editar música
-          </Button>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => onEditTiming(song.id)}>
+              <AudioLines />
+              Tempos
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => onEditSong(song.id)}>
+              <Pencil />
+              Editar música
+            </Button>
+          </div>
         )}
         {song.kind === "bible" && (
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">

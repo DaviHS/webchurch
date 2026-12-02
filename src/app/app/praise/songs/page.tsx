@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { keepPreviousData } from "@tanstack/react-query";
-import { Loader2, Merge, Music, Plus } from "lucide-react";
+import { FolderUp, Loader2, Merge, Music, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorDisplay } from "@/components/ui/error-display";
 import {
@@ -21,9 +21,11 @@ import { isSongCategory } from "@/validators/song";
 import type { Song } from "@/types";
 import type { SongFormData } from "@/validators/song";
 import { AddToEventDialog } from "../_components/add-to-event-dialog";
+import { BulkPlaybackDialog } from "./_components/bulk-playback-dialog";
 import { DuplicateSongsDialog } from "./_components/duplicate-songs-dialog";
 import { LastExecutionsDialog } from "./_components/last-executions-dialog";
 import { LyricsDialog } from "./_components/lyrics-dialog";
+import { PlaybackDialog } from "./_components/playback-dialog";
 import { SongCard } from "./_components/song-card";
 import { SongEmptyState } from "./_components/song-empty-state";
 import { SongFilters, type SongSort } from "./_components/song-filters";
@@ -45,7 +47,9 @@ export default function SongsPage() {
   const [historyDialogOpen, setHistoryDialogOpen] = useState(false);
   const [historySong, setHistorySong] = useState<Song | null>(null);
   const [addingSong, setAddingSong] = useState<Song | null>(null);
+  const [playbackSong, setPlaybackSong] = useState<Song | null>(null);
   const [duplicatesOpen, setDuplicatesOpen] = useState(false);
+  const [bulkPlaybackOpen, setBulkPlaybackOpen] = useState(false);
 
   const { data: duplicateGroups } = api.song.duplicateGroups.useQuery(undefined, { staleTime: 60_000 });
   const { data: facets } = api.song.facets.useQuery(undefined, { staleTime: 60_000 });
@@ -127,6 +131,8 @@ export default function SongsPage() {
       )}
 
       <AddToEventDialog song={addingSong} open={addingSong !== null} onOpenChange={(open) => !open && setAddingSong(null)} />
+      <PlaybackDialog song={playbackSong} onOpenChange={(open) => !open && setPlaybackSong(null)} />
+      {canEdit && <BulkPlaybackDialog open={bulkPlaybackOpen} onOpenChange={setBulkPlaybackOpen} />}
 
       <ResponsiveDialog open={songDialog.open && canEdit} onOpenChange={songDialog.onOpenChange}>
         <ResponsiveDialogContent size="lg">
@@ -149,10 +155,16 @@ export default function SongsPage() {
         description="Repertório do ministério de louvor."
         actions={
           canEdit ? (
-            <Button onClick={songDialog.openCreate} className="hidden sm:inline-flex">
-              <Plus />
-              Nova música
-            </Button>
+            <>
+              <Button variant="outline" onClick={() => setBulkPlaybackOpen(true)} className="hidden sm:inline-flex">
+                <FolderUp />
+                Enviar playbacks
+              </Button>
+              <Button onClick={songDialog.openCreate} className="hidden sm:inline-flex">
+                <Plus />
+                Nova música
+              </Button>
+            </>
           ) : undefined
         }
       />
@@ -217,6 +229,7 @@ export default function SongsPage() {
                     onViewLyrics={handleViewLyrics}
                     onViewHistory={handleViewHistory}
                     onAddToEvent={setAddingSong}
+                    onPlayback={setPlaybackSong}
                   />
                 ))}
               </div>

@@ -17,6 +17,17 @@ export const uploadRouter = {
       return { userId };
     })
     .onUploadComplete(({ file }) => ({ url: file.ufsUrl })),
+
+  songAudio: f({ audio: { maxFileSize: "16MB", maxFileCount: 1 } })
+    .middleware(async () => {
+      const session = await auth();
+      const userId = Number(session?.user?.id);
+      const access = Number.isInteger(userId) ? await loadAccess(userId) : null;
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      if (!access?.permissions.has("songs.edit")) throw new UploadThingError("Você não tem permissão para enviar áudio.");
+      return { userId };
+    })
+    .onUploadComplete(({ file }) => ({ url: file.ufsUrl, name: file.name, size: file.size })),
 } satisfies FileRouter;
 
 export type UploadRouter = typeof uploadRouter;

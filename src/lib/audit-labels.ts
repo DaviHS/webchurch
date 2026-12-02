@@ -9,6 +9,7 @@ export const AUDIT_AREAS: Record<string, string> = {
   auth: "Login e senha",
   privacy: "Privacidade",
   site: "Configurações",
+  playback: "Playback",
 };
 
 const ACTIONS: Record<string, string> = {
@@ -60,6 +61,11 @@ const ACTIONS: Record<string, string> = {
   "user.reconsider": "Reconsiderou cadastro rejeitado",
 
   "site.update": "Alterou as configurações da igreja",
+
+  "playback.setAudio": "Enviou o áudio de playback de uma música",
+  "playback.removeAudio": "Removeu o áudio de playback de uma música",
+  "playback.setTiming": "Marcou os tempos do playback de uma música",
+  "playback.clearTiming": "Apagou os tempos do playback de uma música",
 
   "access.setFunctionPermissions": "Alterou as permissões de uma função",
 

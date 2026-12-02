@@ -1,4 +1,5 @@
 import {
+  AudioLines,
   BarChart3,
   BookOpen,
   BookOpenCheck,
@@ -53,6 +54,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { title: "Músicas", url: "/app/praise/songs", icon: Music },
       { title: "Eventos", url: "/app/praise/events", icon: Calendar },
+      { title: "Playbacks", url: "/app/praise/playbacks", icon: AudioLines, permission: "songs.edit" },
       { title: "Relatórios", url: "/app/praise/reports", icon: BarChart3 },
     ],
   },

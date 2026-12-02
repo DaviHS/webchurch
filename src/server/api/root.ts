@@ -16,6 +16,7 @@ import { privacyRouter } from "@/server/api/routers/privacy";
 import { passwordResetRouter } from "@/server/api/routers/password-reset";
 import { siteRouter } from "@/server/api/routers/site";
 import { notificationRouter } from "@/server/api/routers/notification";
+import { playbackRouter } from "@/server/api/routers/playback";
 
 export const appRouter = createTRPCRouter({
   user: userRouter,
@@ -35,6 +36,7 @@ export const appRouter = createTRPCRouter({
   passwordReset: passwordResetRouter,
   site: siteRouter,
   notification: notificationRouter,
+  playback: playbackRouter,
 });
 
 export type AppRouter = typeof appRouter;

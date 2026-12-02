@@ -36,7 +36,9 @@ import { ProjectorView } from "../projector-view";
 import { ThemePicker } from "./theme-picker";
 import { VideoPanel } from "./video-panel";
 import { EditSongDialog } from "./edit-song-dialog";
+import { SongPlaybackDialog } from "@/app/app/praise/songs/_components/playback-dialog";
 import { MessageSection } from "./message-section";
+import { PlaybackBar } from "./playback-bar";
 import { buildControlTourSteps, ControlTour } from "./control-tour";
 import type { Step } from "react-joyride";
 import { OUTPUT_LABELS, OUTPUT_ROLES, type OutputRole, type ProjectorMode } from "../protocol";
@@ -306,6 +308,8 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
   const controller = usePresentationController(baseDeck);
   const remote = useRemoteHost(controller);
   const { deck, live, next } = controller;
+  const playbackSongIds = deck ? [...new Set(deck.songs.filter((song) => song.kind === "song" && song.id > 0).map((song) => song.id))] : [];
+  const playbacks = api.playback.many.useQuery(playbackSongIds, { enabled: playbackSongIds.length > 0, staleTime: 60_000 });
 
   const [pin, setPin] = useState<{ song: number; liveAtPin: Position | null } | null>(null);
   const [tab, setTab] = useState<ConsoleTab>("slides");
@@ -333,6 +337,7 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
   }, [initialPassage, baseDeck]);
 
   const [editingSongId, setEditingSongId] = useState<number | null>(null);
+  const [timingSongId, setTimingSongId] = useState<number | null>(null);
   const [tourSteps, setTourSteps] = useState<Step[]>([]);
   const numberBuffer = useRef("");
   const numberTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -348,6 +353,7 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
     if (
       !deck ||
       editingSongId !== null ||
+      timingSongId !== null ||
       tourSteps.length > 0 ||
       event.defaultPrevented ||
       isTypingTarget(event.target) ||
@@ -548,8 +554,10 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
                 void utils.presentation.getDeck.invalidate();
               }}
             />
+            <SongPlaybackDialog songId={timingSongId} onClose={() => setTimingSongId(null)} />
+            <PlaybackBar deck={deck} selectedSong={selectedSong} playbacks={playbacks.data} onGoTo={controller.goTo} />
             <ScrollArea className="h-full pr-3">
-              <SlideGrid deck={deck} songIndex={selectedSong} live={live} next={next} onGoTo={controller.goTo} onVersesPerSlide={controller.setVersesPerSlide} onPassage={controller.setPassageVersion} onEditSong={setEditingSongId} />
+              <SlideGrid deck={deck} songIndex={selectedSong} live={live} next={next} onGoTo={controller.goTo} onVersesPerSlide={controller.setVersesPerSlide} onPassage={controller.setPassageVersion} onEditSong={setEditingSongId} onEditTiming={setTimingSongId} />
             </ScrollArea>
           </TabsContent>
           <TabsContent value="outputs" forceMount className={PANEL_CLASS}>

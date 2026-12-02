@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarPlus, Eye, FilePlus2, History, Pencil, Play, Trash2 } from "lucide-react";
+import { AudioLines, CalendarPlus, Eye, FilePlus2, History, Pencil, Play, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,13 +21,14 @@ interface SongCardProps {
   onViewLyrics: (song: Song) => void;
   onViewHistory: (song: Song) => void;
   onAddToEvent: (song: Song) => void;
+  onPlayback?: (song: Song) => void;
 }
 
 function openExternal(url: string) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
-export function SongCard({ song, search = "", onEdit, onDelete, onViewLyrics, onViewHistory, onAddToEvent }: SongCardProps) {
+export function SongCard({ song, search = "", onEdit, onDelete, onViewLyrics, onViewHistory, onAddToEvent, onPlayback }: SongCardProps) {
   const { can } = usePermissions();
   const canEdit = can("songs.edit");
   const canSchedule = can("events.edit");
@@ -77,6 +78,7 @@ export function SongCard({ song, search = "", onEdit, onDelete, onViewLyrics, on
               { label: "Cadastrar letra", icon: FilePlus2, onSelect: () => onEdit(song), hidden: hasLyrics || !canEdit },
               { label: "Adicionar a um evento", icon: CalendarPlus, onSelect: () => onAddToEvent(song), hidden: !canSchedule },
               { label: "Histórico", icon: History, onSelect: () => onViewHistory(song) },
+              { label: "Playback", icon: AudioLines, onSelect: () => onPlayback?.(song), hidden: !canEdit || !onPlayback },
               { label: "Abrir no YouTube", icon: Youtube, onSelect: () => youtubeLink && openExternal(youtubeLink), hidden: !youtubeLink },
               { label: "Abrir no Spotify", icon: Spotify, onSelect: () => spotifyLink && openExternal(spotifyLink), hidden: !spotifyLink },
               { label: "Editar", icon: Pencil, onSelect: () => onEdit(song), hidden: !canEdit },
