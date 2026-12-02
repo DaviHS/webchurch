@@ -87,3 +87,32 @@ export async function listSongsForAudio() {
     };
   });
 }
+
+export async function deleteSongMedia(songIds: number[]): Promise<void> {
+  for (const songId of songIds) {
+    const playback = await getPlayback(songId);
+    if (playback.audio) await deleteAudioFile(playback.audio.key);
+    await deleteSetting(keyOf(songId));
+  }
+}
+
+export async function mergeSongMedia(keepId: number, removeIds: number[]): Promise<void> {
+  const keep = await getPlayback(keepId);
+  const merged: Playback = { ...keep };
+  const moved = new Set<string>();
+  for (const songId of removeIds) {
+    const playback = await getPlayback(songId);
+    if (!merged.audio && playback.audio) {
+      merged.audio = playback.audio;
+      merged.timing = playback.timing;
+      merged.volume = playback.volume;
+      moved.add(playback.audio.key);
+    }
+  }
+  if (moved.size > 0) await savePlayback(keepId, merged);
+  for (const songId of removeIds) {
+    const playback = await getPlayback(songId);
+    if (playback.audio && !moved.has(playback.audio.key)) await deleteAudioFile(playback.audio.key);
+    await deleteSetting(keyOf(songId));
+  }
+}

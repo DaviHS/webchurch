@@ -25,6 +25,15 @@ export const remoteStateSchema = z.object({
   position: z.object({ song: z.number().int().min(0), slide: z.number().int().min(0) }).nullable(),
   projectorMessage: z.string().max(REMOTE_MESSAGE_MAX).optional(),
   stageMessage: z.string().max(REMOTE_MESSAGE_MAX).optional(),
+  playback: z
+    .object({
+      title: z.string().max(200).nullable(),
+      playing: z.boolean(),
+      fading: z.boolean(),
+      available: z.string().max(200).nullable(),
+      pending: z.string().max(200).nullable(),
+    })
+    .optional(),
 });
 export type RemoteState = z.infer<typeof remoteStateSchema>;
 
@@ -55,5 +64,9 @@ export const remoteCommandSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("projectorMessage"), message: z.string().max(REMOTE_MESSAGE_MAX) }),
   z.object({ type: z.literal("stageMessage"), message: z.string().max(REMOTE_MESSAGE_MAX) }),
+  z.object({ type: z.literal("playbackPlay") }),
+  z.object({ type: z.literal("playbackPause") }),
+  z.object({ type: z.literal("playbackStop") }),
+  z.object({ type: z.literal("playbackFade") }),
 ]);
 export type RemoteCommand = z.infer<typeof remoteCommandSchema>;

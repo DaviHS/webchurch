@@ -14,10 +14,12 @@ export interface MediaHandle {
   time: () => number;
   duration: () => number;
   paused: () => boolean;
+  setVolume: (volume: number) => void;
 }
 
 interface MediaEvents {
   onPlayingChange?: (playing: boolean) => void;
+  onEnded?: () => void;
 }
 
 export function AudioMedia({
@@ -26,6 +28,7 @@ export function AudioMedia({
   controls = false,
   className,
   onPlayingChange,
+  onEnded,
 }: MediaEvents & { ref?: Ref<MediaHandle>; src: string; controls?: boolean; className?: string }) {
   const element = useRef<HTMLAudioElement>(null);
 
@@ -38,6 +41,9 @@ export function AudioMedia({
     time: () => element.current?.currentTime ?? 0,
     duration: () => (element.current && Number.isFinite(element.current.duration) ? element.current.duration : 0),
     paused: () => element.current?.paused ?? true,
+    setVolume: (volume) => {
+      if (element.current) element.current.volume = Math.min(1, Math.max(0, volume));
+    },
   }));
 
   return (
@@ -49,7 +55,10 @@ export function AudioMedia({
       className={cn(!controls && "hidden", className)}
       onPlay={() => onPlayingChange?.(true)}
       onPause={() => onPlayingChange?.(false)}
-      onEnded={() => onPlayingChange?.(false)}
+      onEnded={() => {
+        onPlayingChange?.(false);
+        onEnded?.();
+      }}
     />
   );
 }

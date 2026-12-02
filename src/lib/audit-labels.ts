@@ -66,6 +66,7 @@ const ACTIONS: Record<string, string> = {
   "playback.removeAudio": "Removeu o áudio de playback de uma música",
   "playback.setTiming": "Marcou os tempos do playback de uma música",
   "playback.clearTiming": "Apagou os tempos do playback de uma música",
+  "playback.setVolume": "Ajustou o volume do playback de uma música",
 
   "access.setFunctionPermissions": "Alterou as permissões de uma função",
 

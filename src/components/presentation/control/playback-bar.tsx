@@ -1,123 +1,83 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { AudioLines, Play, Square } from "lucide-react";
+import { AudioLines, ListMusic, Play, SkipForward, Square, Volume2, VolumeX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { slideAtTime, timingMatches, type Playback, type PlaybackTiming } from "@/lib/playback";
 import { cn } from "@/lib/utils";
-import type { Deck, DeckSong, Position } from "../deck";
-import { AudioMedia, MediaControls, type MediaHandle } from "../media-player";
+import { AudioMedia, MediaControls } from "../media-player";
+import { useNow } from "../hooks";
+import type { PlaybackEngine } from "./use-playback";
 
 interface PlaybackBarProps {
-  deck: Deck;
+  engine: PlaybackEngine;
   selectedSong: number;
-  playbacks: Record<number, Playback> | undefined;
-  onGoTo: (position: Position) => void;
 }
 
-interface Option {
-  song: DeckSong;
-  url: string;
-  timing: PlaybackTiming | null;
-}
+export function PlaybackBar({ engine, selectedSong }: PlaybackBarProps) {
+  const { active, activeIndex, activeTitle, media } = engine;
+  const selected = engine.optionAt(selectedSong);
 
-interface Active {
-  uid: string;
-  url: string;
-  timing: PlaybackTiming | null;
-  auto: boolean;
-}
+  const continuousSwitch = (
+    <label className="flex items-center gap-2 text-sm" title="Ao terminar, prepara o próximo louvor com playback e toca depois de 5 segundos">
+      <Switch checked={engine.continuous} onCheckedChange={engine.setContinuous} />
+      <ListMusic className="size-4 text-muted-foreground" />
+      Tocar o próximo
+    </label>
+  );
 
-function optionFor(song: DeckSong | undefined, playbacks: Record<number, Playback> | undefined): Option | null {
-  if (song?.kind !== "song" || song.id <= 0) return null;
-  const playback = playbacks?.[song.id];
-  if (!playback?.audio) return null;
-  return { song, url: playback.audio.url, timing: timingMatches(playback.timing, song.slides) ? playback.timing : null };
-}
-
-export function PlaybackBar({ deck, selectedSong, playbacks, onGoTo }: PlaybackBarProps) {
-  const media = useRef<MediaHandle>(null);
-  const lastSlide = useRef(-1);
-  const [active, setActive] = useState<Active | null>(null);
-  const [playing, setPlaying] = useState(false);
-
-  const activeIndex = active ? deck.songs.findIndex((song) => song.uid === active.uid) : -1;
-  const activeSong = activeIndex >= 0 ? deck.songs[activeIndex] : undefined;
-  const selected = optionFor(deck.songs[selectedSong], playbacks);
-
-  const follow = useEffectEvent(() => {
-    const handle = media.current;
-    if (!handle || !active?.auto || !active.timing || activeIndex < 0) return;
-    const slide = slideAtTime(active.timing.starts, handle.time());
-    if (slide !== lastSlide.current) {
-      lastSlide.current = slide;
-      onGoTo({ song: activeIndex, slide });
-    }
-  });
-
-  useEffect(() => {
-    if (!playing || !active) return;
-    let frame = 0;
-    const tick = () => {
-      follow();
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [playing, active]);
-
-  const startAudio = useEffectEvent(() => {
-    media.current?.seek(0);
-    media.current?.play();
-  });
-  const activeKey = active ? `${active.uid}:${active.url}` : null;
-  useEffect(() => {
-    if (activeKey) startAudio();
-  }, [activeKey]);
-
-  const start = (option: Option) => {
-    lastSlide.current = -1;
-    setActive({ uid: option.song.uid, url: option.url, timing: option.timing, auto: option.timing !== null });
-  };
-
-  const stop = () => {
-    media.current?.pause();
-    setPlaying(false);
-    setActive(null);
-  };
-
-  if (active && activeSong) {
+  if (active && activeTitle) {
     const timed = active.timing !== null;
     return (
       <div className="mb-3 space-y-2 rounded-md border-2 border-primary/50 bg-primary/5 p-2">
-        <AudioMedia ref={media} src={active.url} onPlayingChange={setPlaying} />
+        <AudioMedia ref={media} src={active.url} onPlayingChange={engine.setPlaying} onEnded={engine.handleEnded} />
         <div className="flex items-center gap-2">
           <AudioLines className="size-4 shrink-0 text-primary" />
           <p className="min-w-0 flex-1 truncate text-sm font-medium">
-            {activeSong.title}
+            {activeTitle}
             {activeIndex !== selectedSong && <span className="font-normal text-muted-foreground"> · tocando</span>}
           </p>
+          <IntroBadge endsAt={engine.introEndsAt} />
         </div>
         <MediaControls media={media} markers={active.timing?.starts} className="bg-background" />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" size="sm" variant="ghost" onClick={stop}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Button type="button" size="sm" variant="outline" disabled={engine.fading} onClick={engine.fadeOut}>
+            <VolumeX />
+            {engine.fading ? "Encerrando…" : "Encerrar com fade"}
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={engine.stop}>
             <Square />
             Parar
           </Button>
-          <label className={cn("ml-auto flex items-center gap-2 text-sm", !timed && "opacity-50")}>
-            <Switch
-              checked={active.auto && timed}
-              disabled={!timed}
-              onCheckedChange={(checked) => {
-                lastSlide.current = -1;
-                setActive({ ...active, auto: checked });
-              }}
+          <div className="flex min-w-36 flex-1 items-center gap-2 sm:max-w-48">
+            <Volume2 className="size-4 shrink-0 text-muted-foreground" />
+            <Slider
+              value={[Math.round(engine.volume * 100)]}
+              max={100}
+              step={1}
+              aria-label="Volume"
+              onValueChange={([value]) => engine.setVolume((value ?? 100) / 100)}
             />
+            <span className="w-9 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{Math.round(engine.volume * 100)}%</span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <label className={cn("flex items-center gap-2 text-sm", !timed && "opacity-50")}>
+            <Switch checked={active.auto && timed} disabled={!timed} onCheckedChange={engine.setAuto} />
             Slides automáticos
           </label>
+          {continuousSwitch}
         </div>
         {!timed && <p className="text-xs text-muted-foreground">Os tempos desta música não estão marcados. O áudio toca, mas os slides não passam sozinhos.</p>}
+        {engine.pending && <PendingNotice engine={engine} />}
+      </div>
+    );
+  }
+
+  if (engine.pending) {
+    return (
+      <div className="mb-3 rounded-md border-2 border-primary/50 bg-primary/5 p-2">
+        <PendingNotice engine={engine} />
       </div>
     );
   }
@@ -131,10 +91,41 @@ export function PlaybackBar({ deck, selectedSong, playbacks, onGoTo }: PlaybackB
         Esta música tem playback
         {!selected.timing && <span className="text-muted-foreground"> · sem tempos marcados</span>}
       </span>
-      <Button type="button" size="sm" onClick={() => start(selected)}>
+      {continuousSwitch}
+      <Button type="button" size="sm" onClick={() => engine.start(selected)}>
         <Play />
         {selected.timing ? "Tocar com slides automáticos" : "Tocar áudio"}
       </Button>
     </div>
+  );
+}
+
+function PendingNotice({ engine }: { engine: PlaybackEngine }) {
+  if (!engine.pending) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-md bg-background p-2 text-sm">
+      <SkipForward className="size-4 shrink-0 text-primary" />
+      <span className="min-w-0 flex-1">
+        Próximo: <strong>{engine.pending.title}</strong> em <span className="tabular-nums">{engine.pending.seconds}s</span>
+      </span>
+      <Button type="button" size="sm" onClick={engine.startPendingNow}>
+        <Play />
+        Tocar agora
+      </Button>
+      <Button type="button" size="sm" variant="ghost" onClick={engine.cancelPending}>
+        <X />
+        Cancelar
+      </Button>
+    </div>
+  );
+}
+
+function IntroBadge({ endsAt }: { endsAt: number | null }) {
+  const now = useNow();
+  if (endsAt === null || now === 0) return null;
+  const seconds = Math.max(0, Math.ceil((endsAt - now) / 1000));
+  if (seconds <= 0) return null;
+  return (
+    <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold tabular-nums text-primary-foreground">Letra em {seconds}s</span>
   );
 }

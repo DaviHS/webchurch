@@ -19,6 +19,7 @@ export const playbackTimingSchema = z.object({
 export const playbackSchema = z.object({
   audio: playbackAudioSchema.nullable(),
   timing: playbackTimingSchema.nullable(),
+  volume: z.number().min(0).max(1).optional(),
 });
 
 export type PlaybackAudio = z.infer<typeof playbackAudioSchema>;

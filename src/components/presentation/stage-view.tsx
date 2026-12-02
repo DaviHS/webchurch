@@ -21,6 +21,7 @@ export function StageView({ state, now, operatorOnline, className }: StageViewPr
   const badge = state?.video && !state.video.blocked ? { label: "PROJETOR: VÍDEO", className: "bg-red-600 text-white" } : state ? MODE_BADGES[state.mode] : undefined;
   const nextLine = state?.next ? (plainSlideText(state.next.text).split("\n")[0]?.trim() ?? null) : null;
   const elapsed = state?.timerStartedAt != null && now > 0 ? formatElapsed(now - state.timerStartedAt) : null;
+  const introSeconds = state?.introEndsAt != null && now > 0 ? Math.ceil((state.introEndsAt - now) / 1000) : 0;
 
   return (
     <div className={cn("@container/stage flex h-full w-full flex-col bg-zinc-950 text-white [container-type:size]", className)}>
@@ -62,6 +63,11 @@ export function StageView({ state, now, operatorOnline, className }: StageViewPr
           <span className={cn("absolute right-[2cqw] top-[1.5cqh] rounded px-[1cqw] py-[0.4cqh] text-[2.2cqh] font-bold", badge.className)}>
             {badge.label}
           </span>
+        )}
+        {introSeconds > 0 && (
+          <div className="absolute left-1/2 top-[2cqh] z-10 -translate-x-1/2 rounded-full bg-emerald-500 px-[2.5cqw] py-[0.8cqh] text-[4.5cqh] font-bold tabular-nums text-black">
+            Letra em {introSeconds}s
+          </div>
         )}
         <div className="@container/slide h-full w-full [container-type:size]">
           <div className="flex h-full items-center justify-center">

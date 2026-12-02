@@ -39,6 +39,7 @@ import { EditSongDialog } from "./edit-song-dialog";
 import { SongPlaybackDialog } from "@/app/app/praise/songs/_components/playback-dialog";
 import { MessageSection } from "./message-section";
 import { PlaybackBar } from "./playback-bar";
+import { usePlayback } from "./use-playback";
 import { buildControlTourSteps, ControlTour } from "./control-tour";
 import type { Step } from "react-joyride";
 import { OUTPUT_LABELS, OUTPUT_ROLES, type OutputRole, type ProjectorMode } from "../protocol";
@@ -306,10 +307,16 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
   const source = query.data ?? cached;
   const baseDeck = useMemo(() => (source ? buildDeck(source) : null), [source]);
   const controller = usePresentationController(baseDeck);
-  const remote = useRemoteHost(controller);
   const { deck, live, next } = controller;
   const playbackSongIds = deck ? [...new Set(deck.songs.filter((song) => song.kind === "song" && song.id > 0).map((song) => song.id))] : [];
   const playbacks = api.playback.many.useQuery(playbackSongIds, { enabled: playbackSongIds.length > 0, staleTime: 60_000 });
+  const playback = usePlayback({ deck, playbacks: playbacks.data, onGoTo: controller.goTo });
+  const remote = useRemoteHost(controller, playback);
+
+  const { setIntro } = controller;
+  useEffect(() => {
+    setIntro(playback.introEndsAt);
+  }, [playback.introEndsAt, setIntro]);
 
   const [pin, setPin] = useState<{ song: number; liveAtPin: Position | null } | null>(null);
   const [tab, setTab] = useState<ConsoleTab>("slides");
@@ -555,7 +562,7 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
               }}
             />
             <SongPlaybackDialog songId={timingSongId} onClose={() => setTimingSongId(null)} />
-            <PlaybackBar deck={deck} selectedSong={selectedSong} playbacks={playbacks.data} onGoTo={controller.goTo} />
+            <PlaybackBar engine={playback} selectedSong={selectedSong} />
             <ScrollArea className="h-full pr-3">
               <SlideGrid deck={deck} songIndex={selectedSong} live={live} next={next} onGoTo={controller.goTo} onVersesPerSlide={controller.setVersesPerSlide} onPassage={controller.setPassageVersion} onEditSong={setEditingSongId} onEditTiming={setTimingSongId} />
             </ScrollArea>

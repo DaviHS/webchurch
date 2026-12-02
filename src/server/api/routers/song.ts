@@ -23,6 +23,7 @@ import {
 } from "@/server/songs/integrations";
 import { syncSpotifyPlaylist } from "@/server/songs/spotify-sync";
 import { planSongUpdate } from "@/server/songs/update";
+import { deleteSongMedia, mergeSongMedia } from "@/server/playback";
 import { syncYouTubePlaylist } from "@/server/songs/youtube-sync";
 
 const editSongs = can("songs.edit");
@@ -203,6 +204,7 @@ export const songRouter = createTRPCRouter({
       await db.update(eventSongs).set({ songId: keep.id }).where(inArray(eventSongs.songId, removeIds));
       if (Object.keys(fill).length > 0) await db.update(songs).set(fill).where(eq(songs.id, keep.id));
       await db.delete(songs).where(inArray(songs.id, removeIds));
+      await mergeSongMedia(keep.id, removeIds);
 
       const warnings: string[] = [];
       const keptVideo = keep.youtubeVideoId ?? donor?.youtubeVideoId ?? null;
@@ -289,6 +291,7 @@ export const songRouter = createTRPCRouter({
       .where(eq(songs.id, input))
       .returning({ youtubeVideoId: songs.youtubeVideoId, spotifyTrackId: songs.spotifyTrackId, skipPlaylist: songs.skipPlaylist });
 
+    if (deleted) await deleteSongMedia([input]);
     const warnings: string[] = [];
     if (deleted?.youtubeVideoId && !deleted.skipPlaylist) {
       await syncPlaylistVideo(deleted.youtubeVideoId, null, input, warnings);

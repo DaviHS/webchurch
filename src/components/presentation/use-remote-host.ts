@@ -15,13 +15,14 @@ import {
   type RemoteState,
 } from "./remote-protocol";
 import type { PresentationController } from "./use-presentation-controller";
+import type { PlaybackEngine } from "./control/use-playback";
 
 const clip = (text: string, max: number) => (text.length > max ? text.slice(0, max) : text);
 
 const isSessionGone = (error: unknown) =>
   error instanceof TRPCClientError && (error.data as { code?: string } | undefined)?.code === "NOT_FOUND";
 
-export function useRemoteHost(controller: PresentationController) {
+export function useRemoteHost(controller: PresentationController, playback: PlaybackEngine) {
   const utils = api.useUtils();
   const createSession = api.remote.create.useMutation();
   const publish = api.remote.publish.useMutation();
@@ -52,6 +53,20 @@ export function useRemoteHost(controller: PresentationController) {
     [deck],
   );
 
+  const liveSongIndex = live?.song ?? null;
+  const available = liveSongIndex === null ? null : (playback.optionAt(liveSongIndex)?.title ?? null);
+  const pendingTitle = playback.pending?.title ?? null;
+  const playbackState = useMemo(
+    () => ({
+      title: playback.activeTitle ? clip(playback.activeTitle, 200) : null,
+      playing: playback.playing,
+      fading: playback.fading,
+      available: available ? clip(available, 200) : null,
+      pending: pendingTitle ? clip(pendingTitle, 200) : null,
+    }),
+    [playback.activeTitle, playback.playing, playback.fading, available, pendingTitle],
+  );
+
   const state = useMemo<RemoteState | null>(() => {
     if (!deck) return null;
     return {
@@ -67,8 +82,9 @@ export function useRemoteHost(controller: PresentationController) {
       position: live,
       projectorMessage: clip(projectorMessage, REMOTE_MESSAGE_MAX),
       stageMessage: clip(stageMessage, REMOTE_MESSAGE_MAX),
+      playback: playbackState,
     };
-  }, [deck, mode, broadcastState.song, broadcastState.live, next, live, projectorMessage, stageMessage]);
+  }, [deck, mode, broadcastState.song, broadcastState.live, next, live, projectorMessage, stageMessage, playbackState]);
 
   const endSession = () => {
     setCode(null);
@@ -160,6 +176,20 @@ export function useRemoteHost(controller: PresentationController) {
       case "logo":
       case "clear":
         controller.toggleMode(command.type);
+        break;
+      case "playbackPlay":
+        if (playback.active && playback.activeIndex === (controller.live?.song ?? -1)) playback.media.current?.play();
+        else if (controller.live && playback.optionAt(controller.live.song)) playback.playSong(controller.live.song);
+        else playback.media.current?.play();
+        break;
+      case "playbackPause":
+        playback.media.current?.pause();
+        break;
+      case "playbackStop":
+        playback.stop();
+        break;
+      case "playbackFade":
+        playback.fadeOut();
         break;
     }
   });

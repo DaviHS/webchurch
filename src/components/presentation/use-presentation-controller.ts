@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState } from "react";
 import { useBroadcastChannel } from "@/hooks/use-broadcast-channel";
 import {
   isValidPosition,
@@ -40,6 +40,7 @@ interface ControllerState {
   timerStartedAt: number | null;
   adHocSongs: DeckSong[];
   video: { id: string; playing: boolean; blocked?: boolean } | null;
+  introEndsAt: number | null;
 }
 
 type Action =
@@ -56,7 +57,8 @@ type Action =
   | { type: "addSong"; song: DeckSong }
   | { type: "removeSong"; uid: string }
   | { type: "refreshSong"; source: DeckSongSource }
-  | { type: "replaceSong"; song: DeckSong; live: Position | null };
+  | { type: "replaceSong"; song: DeckSong; live: Position | null }
+  | { type: "setIntro"; endsAt: number | null };
 
 const initialState: ControllerState = {
   live: null,
@@ -66,6 +68,7 @@ const initialState: ControllerState = {
   timerStartedAt: null,
   adHocSongs: [],
   video: null,
+  introEndsAt: null,
 };
 
 function reducer(state: ControllerState, action: Action): ControllerState {
@@ -101,6 +104,8 @@ function reducer(state: ControllerState, action: Action): ControllerState {
           song.kind === "song" && song.id === action.source.id ? toDeckSong(action.source, song.uid, true) : song,
         ),
       };
+    case "setIntro":
+      return state.introEndsAt === action.endsAt ? state : { ...state, introEndsAt: action.endsAt };
     case "replaceSong":
       return {
         ...state,
@@ -158,8 +163,9 @@ export function usePresentationController(baseDeck: Deck | null) {
       timerStartedAt: state.timerStartedAt,
       theme,
       video: state.video,
+      introEndsAt: state.introEndsAt,
     };
-  }, [deck, live, next, state.mode, state.stageMessage, state.projectorMessage, state.timerStartedAt, theme, state.video, liveFit]);
+  }, [deck, live, next, state.mode, state.stageMessage, state.projectorMessage, state.timerStartedAt, theme, state.video, liveFit, state.introEndsAt]);
 
   const handleCommand = (command: PresentationCommand) => {
     if (!deck) return;
@@ -231,6 +237,8 @@ export function usePresentationController(baseDeck: Deck | null) {
     dispatch({ type: "replaceSong", song: updated, live: nextLive });
   };
 
+  const setIntro = useCallback((endsAt: number | null) => dispatch({ type: "setIntro", endsAt }), []);
+
   return {
     deck,
     live,
@@ -273,6 +281,7 @@ export function usePresentationController(baseDeck: Deck | null) {
     removeSong: (uid: string) => dispatch({ type: "removeSong", uid }),
     refreshSong: (source: DeckSongSource) => dispatch({ type: "refreshSong", source }),
     closeOutputs: () => post({ type: "CLOSE" }),
+    setIntro,
   };
 }
 

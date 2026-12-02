@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import {
+  AudioLines,
   BookOpen,
   ChevronLeft,
   ChevronRight,
@@ -10,9 +11,12 @@ import {
   Megaphone,
   MessageSquareWarning,
   Music,
+  Pause,
+  Play,
   Plus,
   Square,
   Type,
+  VolumeX,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,6 +31,7 @@ import {
   remoteCodeSchema,
   type RemoteCommand,
   type RemoteOutline,
+  type RemoteState,
 } from "../remote-protocol";
 import { RemotePicker } from "./remote-picker";
 import { AddPassage, AddSongSearch, type PassageRequest } from "../control/setlist";
@@ -242,6 +247,8 @@ export function RemoteController({ initialCode }: { initialCode: string | null }
             </p>
           </section>
 
+          <PlaybackRemote playback={state?.playback} onCommand={press} />
+
           <MessageSection
             icon={<Megaphone className="h-3.5 w-3.5" />}
             title="Aviso no projetor"
@@ -412,5 +419,45 @@ export function RemoteController({ initialCode }: { initialCode: string | null }
         </div>
       </nav>
     </div>
+  );
+}
+
+function PlaybackRemote({ playback, onCommand }: { playback: RemoteState["playback"]; onCommand: (command: RemoteCommand) => void }) {
+  if (!playback || (!playback.title && !playback.available && !playback.pending)) return null;
+  return (
+    <section className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-3">
+      <p className="flex items-center gap-2 text-xs font-bold text-primary">
+        <AudioLines className="size-3.5" />
+        PLAYBACK
+      </p>
+      {playback.title ? (
+        <>
+          <p className="truncate text-sm font-semibold">
+            {playback.title}
+            <span className="font-normal text-muted-foreground"> · {playback.fading ? "encerrando" : playback.playing ? "tocando" : "pausado"}</span>
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            <Button type="button" className="h-12" onClick={() => onCommand({ type: playback.playing ? "playbackPause" : "playbackPlay" })}>
+              {playback.playing ? <Pause /> : <Play />}
+              {playback.playing ? "Pausar" : "Tocar"}
+            </Button>
+            <Button type="button" variant="outline" className="h-12" disabled={!playback.playing || playback.fading} onClick={() => onCommand({ type: "playbackFade" })}>
+              <VolumeX />
+              Fade
+            </Button>
+            <Button type="button" variant="outline" className="h-12" onClick={() => onCommand({ type: "playbackStop" })}>
+              <Square />
+              Parar
+            </Button>
+          </div>
+        </>
+      ) : playback.available ? (
+        <Button type="button" className="h-12 w-full" onClick={() => onCommand({ type: "playbackPlay" })}>
+          <Play />
+          Tocar playback de {playback.available}
+        </Button>
+      ) : null}
+      {playback.pending && <p className="text-xs text-muted-foreground">Próximo: {playback.pending}, começa em instantes.</p>}
+    </section>
   );
 }

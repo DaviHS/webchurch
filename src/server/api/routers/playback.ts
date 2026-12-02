@@ -53,4 +53,11 @@ export const playbackRouter = createTRPCRouter({
     await savePlayback(input.songId, { ...current, timing: null });
     return { success: true };
   }),
+
+  setVolume: editSongs.input(z.object({ songId, volume: z.number().min(0).max(1) })).mutation(async ({ input }) => {
+    const current = await getPlayback(input.songId);
+    if (!current.audio) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Envie o áudio antes de ajustar o volume." });
+    await savePlayback(input.songId, { ...current, volume: Number(input.volume.toFixed(2)) });
+    return { success: true };
+  }),
 });

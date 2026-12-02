@@ -49,6 +49,7 @@ import {
 } from "@/lib/playback";
 import { toastError } from "@/lib/toast";
 import { useUploadThing } from "@/lib/uploadthing";
+import { SongVolume } from "./playback-extras";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 
@@ -387,6 +388,7 @@ function PlaybackEditor({ song }: { song: PlaybackSong }) {
                     Remover
                   </Button>
                 </div>
+                {!recording && <SongVolume songId={song.id} saved={playback?.volume ?? 1} media={media} />}
               </div>
             ) : (
               <Button
