@@ -42,9 +42,9 @@ export function GoToReference({ version }: { version: string }) {
         placeholder="Ex.: Salmos 23, Jo 3:16 ou graça"
         aria-label="Referência ou palavra"
         aria-invalid={error}
-        className="h-11"
+        className="h-11 sm:h-10"
       />
-      <Button type="submit" className="h-11" aria-label="Ir ou buscar">
+      <Button type="submit" className="h-11 w-11 shrink-0 px-0 sm:h-10 sm:w-10" aria-label="Ir ou buscar">
         <Search />
       </Button>
     </form>

@@ -5,6 +5,7 @@ import { Copy, Share2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_PUBLIC_VERSION } from "@/lib/bible-public";
+import { fontFamilyOf, READING_SIZES, useReadingPrefs } from "@/hooks/use-reading-prefs";
 import { cn } from "@/lib/utils";
 
 interface SelectableVersesProps {
@@ -35,6 +36,8 @@ function ranges(numbers: number[]): string {
 
 export function SelectableVerses({ verses, headings, highlight, reference, versionCode, chapterPath }: SelectableVersesProps) {
   const [selected, setSelected] = useState<number[]>(highlight === null ? [] : [highlight]);
+  const [reading] = useReadingPrefs();
+  const onePerLine = reading.layout === "lines";
   const headingAt = new Map(headings.map((heading) => [heading.verse, heading.title]));
 
   useEffect(() => {
@@ -78,13 +81,16 @@ export function SelectableVerses({ verses, headings, highlight, reference, versi
 
   return (
     <>
-      <div className="font-[family-name:var(--font-book),Georgia,serif] text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
+      <div
+        className={cn("leading-relaxed", onePerLine && "space-y-1.5")}
+        style={{ fontFamily: fontFamilyOf(reading.font), fontSize: READING_SIZES[reading.size] }}
+      >
         {verses.map((item) => {
           const heading = headingAt.get(item.verse);
           const isSelected = selected.includes(item.verse);
           return (
             <Fragment key={item.verse}>
-              {heading && <h2 className="mb-2 mt-6 font-sans text-base font-semibold first:mt-0">{heading}</h2>}
+              {heading && <h2 className="block pb-1 pt-4 text-[0.85em] font-semibold text-primary first:pt-0">{heading}</h2>}
               <span
                 id={`v${item.verse}`}
                 role="button"
@@ -99,10 +105,11 @@ export function SelectableVerses({ verses, headings, highlight, reference, versi
                 }}
                 className={cn(
                   "cursor-pointer rounded-sm decoration-primary/60 underline-offset-4 transition-colors",
+                  onePerLine && "block px-1 py-0.5",
                   isSelected ? "bg-primary/15 underline decoration-2" : "hover:bg-muted",
                 )}
               >
-                <sup className="mr-1 select-none font-sans text-xs font-semibold text-primary">{item.verse}</sup>
+                <sup className="mr-1 select-none text-[0.7em] font-bold text-primary">{item.verse}</sup>
                 {item.text}{" "}
               </span>
             </Fragment>

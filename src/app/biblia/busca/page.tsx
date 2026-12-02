@@ -52,12 +52,12 @@ export default async function PublicBibleSearchPage({ searchParams }: Props) {
       </nav>
 
       <form action="/biblia/busca" className="flex flex-col gap-2 sm:flex-row">
-        <Input name="q" defaultValue={query} placeholder="Palavra ou frase, ex.: graça" aria-label="Buscar na Bíblia" className="h-11 flex-1" minLength={2} required />
+        <Input name="q" defaultValue={query} placeholder="Palavra ou frase, ex.: graça" aria-label="Buscar na Bíblia" className="h-11 flex-1 sm:h-10" minLength={2} required />
         <select
           name="versao"
           defaultValue={version.toLowerCase()}
           aria-label="Versão"
-          className="h-11 rounded-md border bg-background px-3 text-sm sm:w-56"
+          className="h-11 rounded-md border border-input bg-background px-3 text-sm shadow-xs sm:h-10 sm:w-56"
         >
           {versions.map((item) => (
             <option key={item.code} value={item.code.toLowerCase()}>
@@ -66,7 +66,7 @@ export default async function PublicBibleSearchPage({ searchParams }: Props) {
           ))}
         </select>
         {scope !== "all" && <input type="hidden" name="parte" value={scope} />}
-        <Button type="submit" className="h-11">
+        <Button type="submit" className="h-11 sm:h-10">
           <Search />
           Buscar
         </Button>

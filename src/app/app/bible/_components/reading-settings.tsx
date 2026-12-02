@@ -25,7 +25,15 @@ const optionClass = (active: boolean) =>
     active && "border-primary bg-primary/10 text-primary",
   );
 
-export function ReadingSettings({ className, version }: { className?: string; version?: string }) {
+export function ReadingSettings({
+  className,
+  version,
+  memberOptions = true,
+}: {
+  className?: string;
+  version?: string;
+  memberOptions?: boolean;
+}) {
   const [prefs, update] = useReadingPrefs();
   const pixels = READING_SIZES[prefs.size] ?? READING_SIZES[DEFAULT_READING_PREFS.size];
 
@@ -101,14 +109,18 @@ export function ReadingSettings({ className, version }: { className?: string; ve
             ))}
           </div>
         </div>
-        <label className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
-          <span>
-            Escolher o versículo
-            <span className="block text-xs text-muted-foreground">Após o capítulo, ao usar “Ir para”.</span>
-          </span>
-          <Switch checked={prefs.pickVerse} onCheckedChange={(checked) => update({ pickVerse: checked })} />
-        </label>
-        <OfflineVersions currentVersion={version} />
+        {memberOptions && (
+          <>
+            <label className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
+              <span>
+                Escolher o versículo
+                <span className="block text-xs text-muted-foreground">Após o capítulo, ao usar “Ir para”.</span>
+              </span>
+              <Switch checked={prefs.pickVerse} onCheckedChange={(checked) => update({ pickVerse: checked })} />
+            </label>
+            <OfflineVersions currentVersion={version} />
+          </>
+        )}
       </PopoverContent>
     </Popover>
   );

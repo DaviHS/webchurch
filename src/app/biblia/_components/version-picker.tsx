@@ -17,7 +17,7 @@ export function VersionPicker({ versions, current, path }: VersionPickerProps) {
       value={current}
       onValueChange={(code) => router.push(code === DEFAULT_PUBLIC_VERSION ? path : `${path}?versao=${code.toLowerCase()}`)}
     >
-      <SelectTrigger className="h-11 w-full sm:w-64" aria-label="Versão da Bíblia">
+      <SelectTrigger className="h-11 w-full sm:h-10 sm:w-64" aria-label="Versão da Bíblia">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
