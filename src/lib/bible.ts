@@ -134,6 +134,10 @@ export function parseReference(input: string): BibleReference | null {
   return { book, chapter, verseStart: Math.min(start, end), verseEnd: Math.max(start, end) };
 }
 
+export function verseLabel(verse: number, nextVerse: number | undefined): string {
+  return nextVerse !== undefined && nextVerse > verse + 1 ? `${verse}–${nextVerse - 1}` : String(verse);
+}
+
 export function formatChapterTitle(book: BibleBookInfo, chapter: number): string {
   return `${book.namePt} ${chapter}`;
 }

@@ -5,6 +5,7 @@ import { Copy, Share2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_PUBLIC_VERSION } from "@/lib/bible-public";
+import { verseLabel } from "@/lib/bible";
 import { fontFamilyOf, READING_SIZES, useReadingPrefs } from "@/hooks/use-reading-prefs";
 import { cn } from "@/lib/utils";
 
@@ -85,7 +86,7 @@ export function SelectableVerses({ verses, headings, highlight, reference, versi
         className={cn("leading-relaxed", onePerLine && "space-y-1.5")}
         style={{ fontFamily: fontFamilyOf(reading.font), fontSize: READING_SIZES[reading.size] }}
       >
-        {verses.map((item) => {
+        {verses.map((item, index) => {
           const heading = headingAt.get(item.verse);
           const isSelected = selected.includes(item.verse);
           return (
@@ -109,7 +110,7 @@ export function SelectableVerses({ verses, headings, highlight, reference, versi
                   isSelected ? "bg-primary/15 underline decoration-2" : "hover:bg-muted",
                 )}
               >
-                <sup className="mr-1 select-none text-[0.7em] font-bold text-primary">{item.verse}</sup>
+                <sup className="mr-1 select-none text-[0.7em] font-bold text-primary">{verseLabel(item.verse, verses[index + 1]?.verse)}</sup>
                 {item.text}{" "}
               </span>
             </Fragment>

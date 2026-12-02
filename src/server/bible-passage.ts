@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, eq, gte, lte, max } from "drizzle-orm";
 import { db } from "@/server/db";
 import { bibleVerses, bibleVersions } from "@/server/db/schema";
 import { formatReference, parseReference } from "@/lib/bible";
@@ -31,7 +31,13 @@ export async function loadPassage(versionCodeValue: string, reference: string) {
     eq(bibleVerses.bookId, ref.book.id),
     eq(bibleVerses.chapter, ref.chapter),
   ];
-  if (ref.verseStart !== null) conditions.push(gte(bibleVerses.verse, ref.verseStart));
+  if (ref.verseStart !== null) {
+    const [paragraph] = await db
+      .select({ start: max(bibleVerses.verse) })
+      .from(bibleVerses)
+      .where(and(...conditions, lte(bibleVerses.verse, ref.verseStart)));
+    conditions.push(gte(bibleVerses.verse, paragraph?.start ?? ref.verseStart));
+  }
   if (ref.verseEnd !== null) conditions.push(lte(bibleVerses.verse, ref.verseEnd));
 
   const verses = await db

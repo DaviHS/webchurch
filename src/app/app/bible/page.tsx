@@ -32,6 +32,7 @@ import { useBibleVersion } from "@/hooks/use-bible-version";
 import {
   formatChapterTitle,
   getBook,
+  verseLabel,
   neighborChapter,
   parseReference,
 } from "@/lib/bible";
@@ -113,7 +114,7 @@ function ChapterColumn({
           className={cn("leading-relaxed", onePerLine && "space-y-1.5")}
           style={{ fontFamily: fontFamilyOf(reading.font), fontSize: READING_SIZES[reading.size] }}
         >
-          {data.verses.map((v) => (
+          {data.verses.map((v, index) => (
             <Fragment key={v.verse}>
               {headingAt.get(v.verse) && (
                 <span className="block pb-1 pt-3 text-[0.8em] font-semibold text-primary first:pt-0">{headingAt.get(v.verse)}</span>
@@ -138,7 +139,7 @@ function ChapterColumn({
               )}
             >
               <sup className="mr-1 text-[0.7em] font-bold text-primary">
-                {v.verse}
+                {verseLabel(v.verse, data.verses[index + 1]?.verse)}
                 {marks.get(v.verse)?.note && <StickyNote className="ml-0.5 inline size-3" aria-label="Tem anotação" />}
               </sup>
               {v.text}{" "}
