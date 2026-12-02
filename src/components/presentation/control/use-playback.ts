@@ -38,7 +38,12 @@ function readContinuous(): boolean {
   }
 }
 
-export function playbackOptionAt(deck: Deck | null, playbacks: Record<number, Playback> | undefined, index: number): PlaybackOption | null {
+export function playbackOptionAt(
+  deck: Deck | null,
+  playbacks: Record<number, Playback> | undefined,
+  index: number,
+  resolveUrl: (url: string) => string = (url) => url,
+): PlaybackOption | null {
   const song = deck?.songs[index];
   if (song?.kind !== "song" || song.id <= 0) return null;
   const playback = playbacks?.[song.id];
@@ -47,7 +52,7 @@ export function playbackOptionAt(deck: Deck | null, playbacks: Record<number, Pl
     index,
     uid: song.uid,
     title: song.title,
-    url: playback.audio.url,
+    url: resolveUrl(playback.audio.url),
     timing: timingMatches(playback.timing, song.slides) ? playback.timing : null,
     volume: playback.volume ?? 1,
   };
@@ -57,9 +62,10 @@ interface UsePlaybackOptions {
   deck: Deck | null;
   playbacks: Record<number, Playback> | undefined;
   onGoTo: (position: Position) => void;
+  resolveUrl?: (url: string) => string;
 }
 
-export function usePlayback({ deck, playbacks, onGoTo }: UsePlaybackOptions) {
+export function usePlayback({ deck, playbacks, onGoTo, resolveUrl }: UsePlaybackOptions) {
   const media = useRef<MediaHandle>(null);
   const lastSlide = useRef(-1);
   const fadeFrame = useRef(0);
@@ -75,12 +81,12 @@ export function usePlayback({ deck, playbacks, onGoTo }: UsePlaybackOptions) {
   const activeIndex = active && deck ? deck.songs.findIndex((song) => song.uid === active.uid) : -1;
   const activeTitle = activeIndex >= 0 ? (deck?.songs[activeIndex]?.title ?? null) : null;
 
-  const optionAt = (index: number) => playbackOptionAt(deck, playbacks, index);
+  const optionAt = (index: number) => playbackOptionAt(deck, playbacks, index, resolveUrl);
 
   const nextPlayable = (from: number) => {
     if (!deck) return null;
     for (let index = from + 1; index < deck.songs.length; index++) {
-      const option = playbackOptionAt(deck, playbacks, index);
+      const option = playbackOptionAt(deck, playbacks, index, resolveUrl);
       if (option) return option;
     }
     return null;

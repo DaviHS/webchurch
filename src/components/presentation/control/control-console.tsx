@@ -40,6 +40,8 @@ import { SongPlaybackDialog } from "@/app/app/praise/songs/_components/playback-
 import { MessageSection } from "./message-section";
 import { PlaybackBar } from "./playback-bar";
 import { usePlayback } from "./use-playback";
+import { useAudioPreload } from "./use-audio-preload";
+import { PreloadStatus } from "./preload-status";
 import { buildControlTourSteps, ControlTour } from "./control-tour";
 import type { Step } from "react-joyride";
 import { OUTPUT_LABELS, OUTPUT_ROLES, type OutputRole, type ProjectorMode } from "../protocol";
@@ -310,7 +312,9 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
   const { deck, live, next } = controller;
   const playbackSongIds = deck ? [...new Set(deck.songs.filter((song) => song.kind === "song" && song.id > 0).map((song) => song.id))] : [];
   const playbacks = api.playback.many.useQuery(playbackSongIds, { enabled: playbackSongIds.length > 0, staleTime: 60_000 });
-  const playback = usePlayback({ deck, playbacks: playbacks.data, onGoTo: controller.goTo });
+  const audioUrls = Object.values(playbacks.data ?? {}).flatMap((item) => (item.audio ? [item.audio.url] : []));
+  const preload = useAudioPreload(audioUrls);
+  const playback = usePlayback({ deck, playbacks: playbacks.data, onGoTo: controller.goTo, resolveUrl: preload.resolve });
   const remote = useRemoteHost(controller, playback);
 
   const { setIntro } = controller;
@@ -562,6 +566,7 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
               }}
             />
             <SongPlaybackDialog songId={timingSongId} onClose={() => setTimingSongId(null)} />
+            <PreloadStatus {...preload} />
             <PlaybackBar engine={playback} selectedSong={selectedSong} />
             <ScrollArea className="h-full pr-3">
               <SlideGrid deck={deck} songIndex={selectedSong} live={live} next={next} onGoTo={controller.goTo} onVersesPerSlide={controller.setVersesPerSlide} onPassage={controller.setPassageVersion} onEditSong={setEditingSongId} onEditTiming={setTimingSongId} />
