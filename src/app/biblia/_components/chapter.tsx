@@ -7,8 +7,7 @@ import { formatChapterTitle, getBook, neighborChapter, type BibleBookInfo } from
 import { findBookBySlug, publicBibleHref, publicVersionFrom } from "@/lib/bible-public";
 import { getPublicChapter, getPublicVersions } from "@/server/bible-public";
 import { SelectableVerses } from "./selectable-verses";
-import { ReadingSettings } from "@/app/app/bible/_components/reading-settings";
-import { VersionPicker } from "./version-picker";
+import { ChapterBar } from "./chapter-bar";
 
 export type ChapterParams = Promise<{ livro: string; capitulo: string; versiculo?: string }>;
 export type ChapterSearch = Promise<Record<string, string | string[] | undefined>>;
@@ -66,49 +65,10 @@ export async function ChapterPage({ params, searchParams }: { params: ChapterPar
   const title = formatChapterTitle(book, chapter);
 
   return (
-    <article className="space-y-5">
-      <nav className="flex flex-wrap items-center gap-2 text-sm">
-        <Link href={publicBibleHref(version)} className="text-primary hover:underline">
-          Livros
-        </Link>
-        <span className="text-muted-foreground">/</span>
-        <span>{book.namePt}</span>
-        <span className="text-muted-foreground">·</span>
-        <Link href={version === "TB" ? "/biblia/busca" : `/biblia/busca?versao=${version.toLowerCase()}`} className="text-primary hover:underline">
-          Buscar
-        </Link>
-        <div className="ml-auto w-full sm:w-auto">
-          <VersionPicker versions={versions} current={version} path={publicBibleHref("TB", book, chapter, verse ?? undefined)} />
-        </div>
-      </nav>
+    <article className="-mt-6 space-y-4">
+      <ChapterBar bookId={book.id} chapter={chapter} verse={verse} version={version} versions={versions} />
 
-      <header className="flex items-start gap-3">
-        <div className="min-w-0 flex-1 space-y-1">
-          <h1 className="text-3xl font-bold">{title}</h1>
-          <p className="text-sm text-muted-foreground">{data.version.name}</p>
-        </div>
-        <ReadingSettings memberOptions={false} className="shrink-0" />
-      </header>
-
-      <details className="rounded-md border">
-        <summary className="cursor-pointer px-3 py-2 text-sm font-medium">Capítulos de {book.namePt}</summary>
-        <div className="grid grid-cols-6 gap-1 p-2 sm:grid-cols-10">
-          {Array.from({ length: book.chapters }, (_, index) => index + 1).map((number) => (
-            <Link
-              key={number}
-              href={publicBibleHref(version, book, number)}
-              aria-current={number === chapter ? "page" : undefined}
-              className={
-                number === chapter
-                  ? "flex h-10 items-center justify-center rounded bg-primary text-sm font-semibold text-primary-foreground"
-                  : "flex h-10 items-center justify-center rounded text-sm tabular-nums hover:bg-muted"
-              }
-            >
-              {number}
-            </Link>
-          ))}
-        </div>
-      </details>
+      <p className="text-sm text-muted-foreground">{data.version.name}</p>
 
       <SelectableVerses
         verses={data.verses}
