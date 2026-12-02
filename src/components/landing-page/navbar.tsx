@@ -25,6 +25,7 @@ export default function Navbar({ name, showServices, showHistory, showGallery }:
     ...(showHistory ? [{ href: "#historia", label: "História" }] : []),
     ...(showGallery ? [{ href: "#galeria", label: "Galeria" }] : []),
     { href: "#contato", label: "Contato" },
+    { href: "/biblia", label: "Bíblia" },
   ];
 
   const memberArea = (onClick?: () => void) => (
