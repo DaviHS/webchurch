@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/site-settings";
 
@@ -19,6 +19,12 @@ export default function Hero({ settings }: { settings: SiteSettings }) {
                 </Button>
               </Link>
             )}
+            <Link href="/biblia">
+              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
+                <BookOpen className="mr-2 h-4 w-4" />
+                Ler a Bíblia
+              </Button>
+            </Link>
             <Link href="#historia">
               <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white/10">
                 Conheça Nossa História
