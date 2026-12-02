@@ -17,6 +17,7 @@ import {
   type Position,
 } from "./deck";
 import { useNow } from "./hooks";
+import { songFit } from "./slide-fit";
 import { useProjectionTheme } from "./use-projection-theme";
 import {
   CONNECTION_TIMEOUT_MS,
@@ -135,6 +136,9 @@ export function usePresentationController(baseDeck: Deck | null) {
     dispatch({ type: "goTo", position });
   };
 
+  const liveSlides = live && deck ? deck.songs[live.song]?.slides : undefined;
+  const liveFit = useMemo(() => (liveSlides ? songFit(liveSlides) : null), [liveSlides]);
+
   const broadcastState: PresentationState = useMemo(() => {
     const liveSong = live && deck ? deck.songs[live.song] : undefined;
     const showNextSlide = next !== null && (live === null || next.song === live.song);
@@ -142,7 +146,7 @@ export function usePresentationController(baseDeck: Deck | null) {
     return {
       type: "STATE",
       mode: live === null && state.mode === "live" ? "logo" : state.mode,
-      live: live && deck ? { text: slideAt(deck, live) ?? "", label: slideLabel(deck, live) } : null,
+      live: live && deck ? { text: slideAt(deck, live) ?? "", label: slideLabel(deck, live), fit: liveFit } : null,
       next: showNextSlide && deck ? { text: slideAt(deck, next) ?? "", label: slideLabel(deck, next) } : null,
       song:
         live && liveSong && deck
@@ -155,7 +159,7 @@ export function usePresentationController(baseDeck: Deck | null) {
       theme,
       video: state.video,
     };
-  }, [deck, live, next, state.mode, state.stageMessage, state.projectorMessage, state.timerStartedAt, theme, state.video]);
+  }, [deck, live, next, state.mode, state.stageMessage, state.projectorMessage, state.timerStartedAt, theme, state.video, liveFit]);
 
   const handleCommand = (command: PresentationCommand) => {
     if (!deck) return;

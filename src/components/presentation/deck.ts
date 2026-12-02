@@ -94,7 +94,7 @@ export function toDeckSong(source: DeckSongSource, uid: string, adHoc = false): 
     id: source.id,
     title: source.title,
     artist: source.artist === "" ? null : source.artist,
-    slides: withTitleSlide(source, lyricsToSlides(source.lyrics)),
+    slides: withTitleSlide(source, fitLyricSlides(lyricsToSlides(source.lyrics))),
     adHoc,
     kind: "song",
     slideLabels: null,
@@ -149,6 +149,17 @@ export function wrapText(text: string, width: number): string {
     }
   }
   return best.join("\n");
+}
+
+export const LYRIC_LINE_MAX = 36;
+
+export function fitLyricSlides(slides: string[]): string[] {
+  return slides.map((slide) =>
+    slide
+      .split("\n")
+      .flatMap((line) => (line.length > LYRIC_LINE_MAX ? wrapText(line, LYRIC_LINE_MAX).split("\n") : [line]))
+      .join("\n"),
+  );
 }
 
 export const VERSES_PER_SLIDE_OPTIONS = [1, 2, 3, 4, 5, 6] as const;

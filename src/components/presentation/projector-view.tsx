@@ -73,6 +73,7 @@ export function ProjectorView({ state, className, preview = false, onVideoError,
         <SlideText
           key={text}
           text={text}
+          fit={state?.live?.fit}
           maxHeight={message ? 70 : 86}
           className="px-[4cqw] animate-in fade-in duration-300"
           style={{ color: theme.text, textShadow: theme.shadow }}

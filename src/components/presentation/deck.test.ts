@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { passageToDeckSong, plainSlideText, wrapText } from "./deck";
+import { fitLyricSlides, passageToDeckSong, plainSlideText, wrapText } from "./deck";
 
 describe("wrapText", () => {
   it("não deixa uma palavra sozinha na última linha", () => {
@@ -20,6 +20,33 @@ describe("wrapText", () => {
 
   it("aceita palavra maior que a largura", () => {
     expect(wrapText("abc inconstitucionalissimamente def", 10).split("\n")).toContain("inconstitucionalissimamente");
+  });
+});
+
+describe("fitLyricSlides", () => {
+  it("quebra na palavra toda linha com mais de 36 letras, em partes equilibradas", () => {
+    const [slide] = fitLyricSlides(["Tu és muito além do que eu posso imaginar\nTu és tudo para mim"]);
+    expect(slide).toBe("Tu és muito além do\nque eu posso imaginar\nTu és tudo para mim");
+  });
+
+  it("quebra só a linha que foge do padrão da música", () => {
+    const slides = [
+      "Eu sou Teu Pai, Eu sou Teu Pai\nTe amo e te conheço\nEu cuido de você\nEstou contigo",
+      "Amigo, confidente, o Pai que sempre sabe te aconselhar\nNão há ninguém igual\nEu estou aqui\nNão vou te deixar",
+      "Eu sou Teu Pai\nTe guardo em minhas mãos\nVem descansar\nEm mim",
+    ];
+    const result = fitLyricSlides(slides);
+    expect(result[0]).toBe(slides[0]);
+    expect(result[2]).toBe(slides[2]);
+    const lines = (result[1] ?? "").split("\n");
+    expect(lines).toHaveLength(5);
+    expect(Math.max(...lines.map((line) => line.length))).toBeLessThan(54);
+    expect(lines.join(" ")).toBe((slides[1] ?? "").split("\n").join(" "));
+  });
+
+  it("não mexe quando as linhas têm tamanhos parecidos", () => {
+    const slides = ["Onde o fogo não apaga\nO amor não falha\nOnde a paz reina\nÉ o melhor lugar"];
+    expect(fitLyricSlides(slides)).toEqual(slides);
   });
 });
 

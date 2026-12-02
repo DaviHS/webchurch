@@ -24,6 +24,7 @@ export type ProjectorMode = z.infer<typeof projectorModeSchema>;
 const slideSchema = z.object({
   text: z.string(),
   label: z.string(),
+  fit: z.object({ widest: z.string(), lines: z.number().int().min(1) }).nullable().optional(),
 });
 export type SlidePayload = z.infer<typeof slideSchema>;
 

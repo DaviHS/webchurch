@@ -66,7 +66,7 @@ export function StageView({ state, now, operatorOnline, className }: StageViewPr
         <div className="@container/slide h-full w-full [container-type:size]">
           <div className="flex h-full items-center justify-center">
             {state?.live ? (
-              <SlideText text={state.live.text} maxHeight={88} maxFont={15} className="px-[3cqw]" />
+              <SlideText text={state.live.text} fit={state.live.fit} maxHeight={88} maxFont={15} className="px-[3cqw]" />
             ) : (
               <p className="text-[5cqh] text-zinc-600">—</p>
             )}
