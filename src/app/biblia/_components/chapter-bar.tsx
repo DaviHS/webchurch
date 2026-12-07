@@ -23,6 +23,7 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { ReadingSettings } from "@/app/app/bible/_components/reading-settings";
+import { ChapterGestures } from "./chapter-gestures";
 import { formatChapterTitle, getBook, neighborChapter } from "@/lib/bible";
 import { DEFAULT_PUBLIC_VERSION, publicBibleHref } from "@/lib/bible-public";
 import { cn } from "@/lib/utils";
@@ -70,6 +71,7 @@ export function ChapterBar({
 
   return (
     <div className="bg-background/95 sticky top-14 z-30 -mx-4 flex items-center gap-1.5 border-b px-4 py-2 backdrop-blur">
+      <ChapterGestures previousHref={previousHref} nextHref={nextHref} />
       <h1 className="min-w-0 flex-1">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>

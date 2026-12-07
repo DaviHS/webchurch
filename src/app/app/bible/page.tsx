@@ -7,6 +7,8 @@ import Link from "next/link";
 import { Bookmark, BookOpenCheck, ChevronDown, ChevronLeft, ChevronRight, Columns2, Copy, Eraser, Highlighter, ListChecks, Loader2, Projector, Search, Share2, StickyNote, X } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useSwipeNavigation } from "@/hooks/use-swipe-navigation";
+import { useWakeLock } from "@/hooks/use-wake-lock";
 import { BIBLE_MARK_COLORS, markColor } from "@/lib/bible-marks";
 import { PassagePickerDialog } from "./_components/passage-picker-dialog";
 import { CompareDialog } from "./_components/compare-dialog";
@@ -434,6 +436,8 @@ function BibleReader() {
     go(target);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  useWakeLock();
+  useSwipeNavigation({ onPrevious: () => goToChapter(prev), onNext: () => goToChapter(next) });
 
   const runs = toRuns([...selected]);
   const singleRun = runs.length === 1 ? runs[0]! : null;

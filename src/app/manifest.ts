@@ -22,6 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
+      { name: "Bíblia", url: "/app/bible", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Eventos", url: "/app/praise/events", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Músicas", url: "/app/praise/songs", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Membros", url: "/app/admin/members", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },

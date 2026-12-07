@@ -21,6 +21,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { tapFeedback } from "@/lib/haptics";
+import { useWakeLock } from "@/hooks/use-wake-lock";
 import { api } from "@/trpc/react";
 import type { ProjectorMode } from "../protocol";
 import { plainSlideText } from "../deck";
@@ -97,6 +99,7 @@ export function RemoteController({ initialCode }: { initialCode: string | null }
     initialCode && remoteCodeSchema.safeParse(initialCode).success ? initialCode : readStoredCode(),
   );
   const [tab, setTab] = useState<Tab>("control");
+  useWakeLock(code !== null);
   const [pin, setPin] = useState<{ song: number; liveSong: number | null } | null>(null);
   const lastTap = useRef(0);
 
@@ -164,6 +167,7 @@ export function RemoteController({ initialCode }: { initialCode: string | null }
 
   const press = (command: RemoteCommand) => {
     if (!tapAllowed(lastTap)) return;
+    tapFeedback();
     send.mutate({ code, command });
   };
 

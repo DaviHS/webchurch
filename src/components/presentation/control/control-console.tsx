@@ -28,6 +28,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { tapFeedback } from "@/lib/haptics";
+import { useWakeLock } from "@/hooks/use-wake-lock";
 import { api } from "@/trpc/react";
 import { buildDeck, DEFAULT_VERSES_PER_SLIDE, passageToDeckSong, samePosition, type DeckSong, type DeckSongSource, type Position } from "../deck";
 import { loadCachedDeck, saveCachedDeck } from "../deck-cache";
@@ -292,6 +294,7 @@ function SidePanel({ controller }: { controller: PresentationController }) {
 }
 
 export function ControlConsole({ request, initialPassage }: { request: DeckRequest; initialPassage?: InitialPassage }) {
+  useWakeLock();
   const key = deckKey(request);
   const utils = api.useUtils();
   const [cached] = useState(() => loadCachedDeck(key));
@@ -601,11 +604,26 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
           ))}
         </div>
         <div className="flex gap-2">
-          <Button type="button" variant="outline" className="h-14 flex-1 text-base [&_svg]:size-5" onClick={controller.goPrevious}>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-14 flex-1 text-base [&_svg]:size-5"
+            onClick={() => {
+              tapFeedback();
+              controller.goPrevious();
+            }}
+          >
             <ChevronLeft />
             Anterior
           </Button>
-          <Button type="button" className="h-14 flex-1 text-base [&_svg]:size-5" onClick={controller.goNext}>
+          <Button
+            type="button"
+            className="h-14 flex-1 text-base [&_svg]:size-5"
+            onClick={() => {
+              tapFeedback();
+              controller.goNext();
+            }}
+          >
             Próxima
             <ChevronRight />
           </Button>
