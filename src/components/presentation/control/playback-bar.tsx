@@ -43,13 +43,18 @@ export function PlaybackBar({ engine, selectedSong }: PlaybackBarProps) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <Button type="button" size="sm" variant="outline" disabled={engine.fading} onClick={engine.fadeOut}>
             <VolumeX />
-            {engine.fading ? "Encerrando…" : "Encerrar com fade"}
+            {engine.fading ? "Encerrando…" : (
+              <>
+                <span className="sm:hidden">Fade</span>
+                <span className="hidden sm:inline">Encerrar com fade</span>
+              </>
+            )}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={engine.stop}>
             <Square />
             Parar
           </Button>
-          <div className="flex min-w-36 flex-1 items-center gap-2 sm:max-w-48">
+          <div className="flex min-w-32 flex-1 items-center gap-2 sm:max-w-48">
             <Volume2 className="size-4 shrink-0 text-muted-foreground" />
             <Slider
               value={[Math.round(engine.volume * 100)]}
@@ -92,7 +97,7 @@ export function PlaybackBar({ engine, selectedSong }: PlaybackBarProps) {
         {!selected.timing && <span className="text-muted-foreground"> · sem tempos marcados</span>}
       </span>
       {continuousSwitch}
-      <Button type="button" size="sm" onClick={() => engine.start(selected)}>
+      <Button type="button" size="sm" className="w-full sm:w-auto" onClick={() => engine.start(selected)}>
         <Play />
         {selected.timing ? "Tocar com slides automáticos" : "Tocar áudio"}
       </Button>

@@ -729,17 +729,20 @@ Abrir no app: ${link}`;
                 <span className="text-muted-foreground">Para projetar, selecione versículos em sequência.</span>
               )}
             </p>
-            <Button type="button" variant="ghost" size="icon-sm" onClick={() => setSelection({ key, verses: new Set() })} aria-label="Limpar seleção">
+            <Button type="button" size="icon-sm" className="shrink-0" disabled={!selectionLabel} onClick={() => project()} aria-label="Projetar" title="Projetar">
+              <Projector />
+            </Button>
+            <Button type="button" variant="ghost" size="icon-sm" className="shrink-0" onClick={() => setSelection({ key, verses: new Set() })} aria-label="Limpar seleção">
               <X />
             </Button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-5 gap-1.5">
             <Popover>
               <PopoverTrigger asChild>
-                <Button type="button" variant="outline" size="sm" disabled={setMarksMutation.isPending} title="Marcar com uma cor">
-                  {setMarksMutation.isPending ? <Loader2 className="animate-spin sm:mr-1" /> : <Highlighter className="sm:mr-1" />}
-                  <span className="sr-only sm:not-sr-only">Marcar</span>
+                <Button type="button" variant="outline" size="sm" className="h-12 flex-col gap-0.5 px-0 text-[11px] sm:h-9 sm:flex-row sm:gap-1.5 sm:text-sm" disabled={setMarksMutation.isPending} title="Marcar com uma cor">
+                  {setMarksMutation.isPending ? <Loader2 className="animate-spin" /> : <Highlighter />}
+                  Marcar
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="start" side="top" className="w-auto max-w-[min(18rem,90vw)] p-2">
@@ -773,30 +776,33 @@ Abrir no app: ${link}`;
               type="button"
               variant="outline"
               size="sm"
+              className="h-12 flex-col gap-0.5 px-0 text-[11px] sm:h-9 sm:flex-row sm:gap-1.5 sm:text-sm"
               disabled={singleSelectedVerse === null}
               title={singleSelectedVerse === null ? "Selecione um único versículo para anotar" : "Anotar"}
               onClick={() => setNoteVerse(singleSelectedVerse)}
             >
-              <StickyNote className="sm:mr-1" /> <span className="sr-only sm:not-sr-only">Anotar</span>
+              <StickyNote />
+              Anotar
             </Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
+              className="h-12 flex-col gap-0.5 px-0 text-[11px] sm:h-9 sm:flex-row sm:gap-1.5 sm:text-sm"
               disabled={!versions || versions.length < 2}
               onClick={() => setCompareOpen(true)}
               title="Comparar versões"
             >
-              <Columns2 className="sm:mr-1" /> <span className="sr-only sm:not-sr-only">Comparar</span>
+              <Columns2 />
+              Comparar
             </Button>
-            <Button type="button" variant="outline" size="sm" disabled={!selectionLabel} onClick={() => void copy()} title="Copiar">
-              <Copy className="sm:mr-1" /> <span className="sr-only sm:not-sr-only">Copiar</span>
+            <Button type="button" variant="outline" size="sm" className="h-12 flex-col gap-0.5 px-0 text-[11px] sm:h-9 sm:flex-row sm:gap-1.5 sm:text-sm" disabled={!selectionLabel} onClick={() => void copy()} title="Copiar">
+              <Copy />
+              Copiar
             </Button>
-            <Button type="button" variant="outline" size="sm" disabled={!selectionLabel} onClick={() => void share()} title="Compartilhar no WhatsApp">
-              <Share2 className="sm:mr-1" /> <span className="sr-only sm:not-sr-only">WhatsApp</span>
-            </Button>
-            <Button type="button" size="sm" className="ml-auto" disabled={!selectionLabel} onClick={() => project()}>
-              <Projector className="mr-1" /> Projetar
+            <Button type="button" variant="outline" size="sm" className="h-12 flex-col gap-0.5 px-0 text-[11px] sm:h-9 sm:flex-row sm:gap-1.5 sm:text-sm" disabled={!selectionLabel} onClick={() => void share()} title="Compartilhar no WhatsApp">
+              <Share2 />
+              WhatsApp
             </Button>
           </div>
         </div>

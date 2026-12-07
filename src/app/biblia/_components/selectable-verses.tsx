@@ -120,19 +120,23 @@ export function SelectableVerses({ verses, headings, highlight, reference, versi
 
       {selected.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur">
-          <div className="mx-auto flex max-w-3xl items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</span>
-            <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>
-              <Copy />
-              Copiar
-            </Button>
-            <Button type="button" size="sm" onClick={() => void share()}>
-              <Share2 />
-              Compartilhar
-            </Button>
-            <Button type="button" size="icon-sm" variant="ghost" aria-label="Limpar seleção" onClick={() => setSelected([])}>
-              <X />
-            </Button>
+          <div className="mx-auto flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</span>
+              <Button type="button" size="icon-sm" variant="ghost" className="shrink-0 sm:order-last" aria-label="Limpar seleção" onClick={() => setSelected([])}>
+                <X />
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <Button type="button" variant="outline" className="h-11 sm:h-8" onClick={() => void copy()}>
+                <Copy />
+                Copiar
+              </Button>
+              <Button type="button" className="h-11 sm:h-8" onClick={() => void share()}>
+                <Share2 />
+                Compartilhar
+              </Button>
+            </div>
           </div>
         </div>
       )}

@@ -101,6 +101,7 @@ const NUMBER_WAIT_MS = 800;
 const isConsoleTab =(value: string): value is ConsoleTab => CONSOLE_TABS.some((tab) => tab.value === value);
 
 const PANEL_CLASS = "mt-0 min-h-0 data-[state=inactive]:hidden lg:data-[state=inactive]:block";
+const SLIDES_PANEL_CLASS = "mt-0 flex min-h-0 flex-col data-[state=inactive]:hidden lg:data-[state=inactive]:flex";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return (
@@ -548,7 +549,7 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
               onRemoveSong={controller.removeSong}
             />
           </TabsContent>
-          <TabsContent value="slides" forceMount className={PANEL_CLASS} data-tour="slides">
+          <TabsContent value="slides" forceMount className={SLIDES_PANEL_CLASS} data-tour="slides">
             {typedNumber !== "" && (
               <div
                 role="status"
@@ -568,7 +569,7 @@ export function ControlConsole({ request, initialPassage }: { request: DeckReque
             <SongPlaybackDialog songId={timingSongId} onClose={() => setTimingSongId(null)} />
             <PreloadStatus {...preload} />
             <PlaybackBar engine={playback} selectedSong={selectedSong} />
-            <ScrollArea className="h-full pr-3">
+            <ScrollArea className="min-h-0 flex-1 pr-3">
               <SlideGrid deck={deck} songIndex={selectedSong} live={live} next={next} onGoTo={controller.goTo} onVersesPerSlide={controller.setVersesPerSlide} onPassage={controller.setPassageVersion} onEditSong={setEditingSongId} onEditTiming={setTimingSongId} />
             </ScrollArea>
           </TabsContent>
